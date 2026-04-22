@@ -1,0 +1,48 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_gen-case__marshmallow__historical-timestamps__data-handling__a44465ba_goldeneye_5rky31wz/repo  (read & edit files here)
+- Docker container: bugbash-2a39512e  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Negative numbers no longer rejected when deserializing timestamp-format datetime fields
+
+Hi, I just upgraded marshmallow to the latest version and noticed something weird in my application. I have a schema that accepts dates as POSIX timestamps (using the `"timestamp"` format), and I rely on the library to reject obviously bad values like negative numbers.
+
+Previously, if someone submitted something like `-1` as a timestamp, marshmallow would give me a nice validation error saying it's not a valid datetime. Now it just silently accepts it and converts it to some date in December 1969. My API consumers sometimes send `-1` as a sentinel value meaning "no date" and I was relying on the validation to catch that.
+
+I'm not sure what changed — maybe something with how Python itself handles timestamps? Or maybe there was a dependency update that changed the parsing behavior? I'm running Python 3.12 on Ubuntu if that matters.
+
+This is causing problems for us because bad data is now getting through our validation layer and ending up in the database. We have downstream reports that show dates from 1969 which confuse our users.
+
+Would be great if this could be looked into. Happy to provide more info if needed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-2a39512e bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__marshmallow__historical-timestamps__data-handling__a44465ba_goldeneye_5rky31wz/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-2a39512e bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_invalid_timestamp_field_deserialization[-1-timestamp] tests/test_deserialization.py::TestFieldDeserialization::test_invalid_timestamp_field_deserialization[-1-timestamp_ms] tests/test_utils.py::test_from_timestamp_with_negative_value -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__marshmallow__historical-timestamps__data-handling__a44465ba_goldeneye_5rky31wz/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__marshmallow__historical-timestamps__data-handling__a44465ba_goldeneye_5rky31wz/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-2a39512e bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_invalid_timestamp_field_deserialization[-1-timestamp] tests/test_deserialization.py::TestFieldDeserialization::test_invalid_timestamp_field_deserialization[-1-timestamp_ms] tests/test_utils.py::test_from_timestamp_with_negative_value -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__marshmallow__historical-timestamps__data-handling__a44465ba_goldeneye_5rky31wz/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
